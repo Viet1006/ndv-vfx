@@ -1,0 +1,75 @@
+// Rewritten replacement for the missing FX Maker "NcUvAnimation" script: scrolls the main texture.
+using UnityEngine;
+
+public class NcUvAnimation : MonoBehaviour
+{
+    public float m_fUserTag;
+    public string m_OnEndAniFunction = "OnEndAnimation";
+    public float m_fScrollSpeedX = 1f;
+    public float m_fScrollSpeedY;
+    public float m_fTilingX = 1f;
+    public float m_fTilingY = 1f;
+    public float m_fOffsetX;
+    public float m_fOffsetY;
+    public bool m_bUseSmoothDeltaTime;
+    public bool m_bFixedTileSize;
+    public bool m_bRepeat = true;
+    public bool m_bAutoDestruct;
+
+    Renderer _renderer;
+    Material _mat;
+    Vector2 _offset;
+    Vector3 _startScale;
+    bool _finished;
+
+    void Awake()
+    {
+        _renderer = GetComponent<Renderer>();
+        _startScale = transform.lossyScale;
+    }
+
+    void OnEnable()
+    {
+        if (_renderer == null || _renderer.sharedMaterial == null) return;
+        _mat = _renderer.material; // per-instance copy so effects do not share the scroll
+        // stored offsets can be huge leftovers from the editor; only the fractional part matters
+        _offset = new Vector2(Mathf.Repeat(m_fOffsetX, 1f), Mathf.Repeat(m_fOffsetY, 1f));
+        _finished = false;
+        Apply();
+    }
+
+    void Update()
+    {
+        if (_mat == null || _finished) return;
+        float dt = m_bUseSmoothDeltaTime ? Time.smoothDeltaTime : Time.deltaTime;
+        _offset.x += m_fScrollSpeedX * dt;
+        _offset.y += m_fScrollSpeedY * dt;
+
+        if (m_bRepeat)
+        {
+            _offset.x = Mathf.Repeat(_offset.x, 1f);
+            _offset.y = Mathf.Repeat(_offset.y, 1f);
+        }
+        else if (Mathf.Abs(_offset.x - m_fOffsetX) >= 1f || Mathf.Abs(_offset.y - m_fOffsetY) >= 1f)
+        {
+            _finished = true;
+            if (!string.IsNullOrEmpty(m_OnEndAniFunction))
+                SendMessage(m_OnEndAniFunction, this, SendMessageOptions.DontRequireReceiver);
+            if (m_bAutoDestruct) { Destroy(gameObject); return; }
+        }
+        Apply();
+    }
+
+    void Apply()
+    {
+        var tiling = new Vector2(m_fTilingX, m_fTilingY);
+        if (m_bFixedTileSize && _startScale.x != 0f && _startScale.y != 0f)
+        {
+            var s = transform.lossyScale;
+            tiling.x *= s.x / _startScale.x;
+            tiling.y *= s.y / _startScale.y;
+        }
+        _mat.mainTextureScale = tiling;
+        _mat.mainTextureOffset = _offset;
+    }
+}

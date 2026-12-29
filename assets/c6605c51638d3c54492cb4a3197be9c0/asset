@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: FarmExteriorNorthernLights
+  m_Shader: {fileID: 4800000, guid: e80c93e29c70cb540afa362ef559234d, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _BLENDMETHOD_ADD
+  - _FADERIMMODE_NORMAL
+  - _MASKALPHAENABLED_ON
+  - _MASKBENABLED_ON
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _AlphaMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 3a3d44c73bfaa5a46b68217bf3bdbba3, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskA:
+        m_Texture: {fileID: 2800000, guid: 515642f0f37252048aae383e9c0ea476, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: -0.0031, y: 0}
+    - _MaskB:
+        m_Texture: {fileID: 2800000, guid: 515642f0f37252048aae383e9c0ea476, type: 3}
+        m_Scale: {x: 0.27, y: 1}
+        m_Offset: {x: 0.017, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AlbedoVertexColors: 1
+    - _AlphaMapMode: 0
+    - _AlphaMapUseMatrix: 0
+    - _AmbientGradient: 0
+    - _AmbientGradientStrength: 1
+    - _BlendMethod: 3
+    - _Cutoff: 0
+    - _DirectionalLightStrength: 0.5
+    - _DirectionalLightTint: 1
+    - _DissolveMode: 0
+    - _DitherEnabled: 0
+    - _EmissionMaskVertexColors: 0
+    - _EmissionRimOrientation: 1
+    - _EmissionRimSharpness: 0
+    - _ErosionEnabled: 0
+    - _FadeCloseEnabled: 0
+    - _FadeMaskVertexColors: 0
+    - _FadeRimMode: 1
+    - _FadeRimSharpness: 0
+    - _FadeStage: 0
+    - _FadeTarget: 0
+    - _MaskAlphaEnabled: 1
+    - _MaskBEnabled: 1
+    - _MaskFilterMetallic: 0
+    - _MaskParticleDataEnabled: 0
+    - _MaskRandomizePos: 0
+    - _MilkEmissionMaskEnabled: 0
+    - _MilkEmissionParticleDataEnabled: 1
+    - _MilkEmissionRimEnabled: 1
+    - _SoftParticlesEnabled: 0
+    - _SoftParticlesFadeDistance: 0.25
+    - _StrengthA: 1
+    - _StrengthB: 1
+    - _WaveAmplitude: 15
+    - _WaveEnabled: 0
+    - _WaveLength: 250
+    - _WaveLift: 0
+    - _WaveSkew: 1.75
+    - _WaveSpeed: 0.05
+    m_Colors:
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _DissolveColor: {r: 1, g: 1, b: 0, a: 1}
+    - _EmissionTint: {r: 1, g: 1, b: 1, a: 0}
+    - _ScrollA: {r: 0.006, g: 0, b: 0, a: 0}
+    - _ScrollB: {r: -0.01, g: 0, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

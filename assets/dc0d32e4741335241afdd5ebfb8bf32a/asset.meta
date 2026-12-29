@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: dc0d32e4741335241afdd5ebfb8bf32a
+labels:
+- ndv-family-vfx-trail
+- ndv-trail
+AssetOrigin:
+  serializedVersion: 1
+  productId: 242572
+  packageName: Trails VFX
+  packageVersion: 1.0.2025
+  assetPath: Assets/Vefects/Trails VFX/VFX/Particles/VFX_Trail_Earth.prefab
+  uploadId: 755343
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

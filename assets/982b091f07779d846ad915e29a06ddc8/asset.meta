@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 982b091f07779d846ad915e29a06ddc8
+labels:
+- ndv-family-vfx-fire-floor
+AssetOrigin:
+  serializedVersion: 1
+  productId: 266227
+  packageName: Free Fire VFX
+  packageVersion: 1.0.2023
+  assetPath: Assets/Vefects/Free Fire VFX/Particles/VFX_Fire_Floor_02_Smoke.prefab
+  uploadId: 714471
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

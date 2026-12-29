@@ -1,0 +1,158 @@
+
+Shader "NDV_VFX/Particles/Transparent Mask"
+{
+    Properties
+    {
+        _Color ("Albedo Tint", Color) = (1,1,1,1)
+        _MainTex ("Albedo Texture", 2D) = "white" {}
+
+        _MaskA ("Main Mask", 2D) = "white" {}
+        _StrengthA ("Main Intensity", Range(0, 1)) = 1
+        [Toggle] _MaskBEnabled ("Enable Secondary Mask", Float) = 1
+        _MaskB ("Secondary Mask", 2D) = "white" {}
+        _StrengthB ("Secondary Intensity", Range(0, 1)) = 1
+        [KeywordEnum(Multiply, Multiply2X, Overlay, Add)] _BlendMethod ("Blend Method", Float) = 0
+        [Toggle] _MaskAlphaEnabled ("Enable Mask Transparency", Float) = 1
+        [Toggle] _MaskParticleDataEnabled ("Offset Masks by Custom1.xy", Float) = 0
+
+        _ScrollA ("Main Mask Scroll (UV/s)", Vector) = (0,0,0,0)
+        _ScrollB ("Secondary Mask Scroll (UV/s)", Vector) = (0,0,0,0)
+
+        [KeywordEnum(None, Normal)] _FadeRimMode ("Fade by Rim", Float) = 0
+        _FadeRimSharpness ("Rim Sharpness", Range(0, 1)) = 0.5
+
+        [Header(Wave Bend)]
+        [Toggle] _WaveEnabled ("Enable Wave", Float) = 0
+        _WaveAmplitude ("Amplitude (world units)", Float) = 15
+        _WaveLength ("Wavelength (world units)", Float) = 250
+        _WaveSpeed ("Speed (cycles/s)", Float) = 0.05
+        _WaveSkew ("Edge Phase Skew", Range(0, 6.2832)) = 1.5
+        _WaveLift ("Vertical Lift", Range(0, 1)) = 0.3
+    }
+    SubShader
+    {
+        Tags { "Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True" "PreviewType"="Plane" }
+        Blend SrcAlpha OneMinusSrcAlpha
+        ZWrite Off
+        Cull Off
+
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma shader_feature_local _MASKBENABLED_ON
+            #pragma shader_feature_local _MASKALPHAENABLED_ON
+            #pragma shader_feature_local _MASKPARTICLEDATAENABLED_ON
+            #pragma shader_feature_local_fragment _BLENDMETHOD_MULTIPLY _BLENDMETHOD_MULTIPLY2X _BLENDMETHOD_OVERLAY _BLENDMETHOD_ADD
+            #pragma shader_feature_local _FADERIMMODE_NONE _FADERIMMODE_NORMAL
+            #pragma shader_feature_local_vertex _WAVEENABLED_ON
+            #include "UnityCG.cginc"
+
+            #if _FADERIMMODE_NORMAL || _WAVEENABLED_ON
+                #define NEED_NORMAL 1
+            #endif
+
+            sampler2D _MainTex, _MaskA, _MaskB;
+            float4 _MainTex_ST, _MaskA_ST, _MaskB_ST;
+            float4 _ScrollA, _ScrollB;
+            half4 _Color;
+            half _StrengthA, _StrengthB, _FadeRimSharpness;
+            float _WaveAmplitude, _WaveLength, _WaveSpeed, _WaveSkew, _WaveLift;
+
+            struct appdata
+            {
+                float4 vertex : POSITION;
+                half4 color : COLOR;
+            #if _MASKPARTICLEDATAENABLED_ON
+                float4 uv : TEXCOORD0; // xy = UV, zw = Custom1.xy (renderer vertex streams)
+            #else
+                float2 uv : TEXCOORD0;
+            #endif
+            #if NEED_NORMAL
+                float3 normal : NORMAL;
+            #endif
+            };
+
+            struct v2f
+            {
+                float4 pos : SV_POSITION;
+                half4 color : COLOR;       // vertex color * tint, rim fade already folded into alpha
+                float2 uvMain : TEXCOORD0;
+                float4 uvMask : TEXCOORD1; // xy = MaskA, zw = MaskB
+            };
+
+            v2f vert (appdata v)
+            {
+                v2f o;
+                float3 worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
+            #if NEED_NORMAL
+                float3 worldNormal = UnityObjectToWorldNormal(v.normal);
+            #endif
+
+            #if _WAVEENABLED_ON
+                // Two crossing sine waves over world XZ push the curtain along its normal.
+                // The curtain's two edges (uv.y) get different phases, so it twists instead of sliding as a slab.
+                // Time goes through frac so sin() keeps its precision after long play sessions.
+                float k = UNITY_TWO_PI / max(_WaveLength, 1);
+                float edge = v.uv.y * _WaveSkew;
+                float t1 = frac(_Time.y * _WaveSpeed) * UNITY_TWO_PI;
+                float t2 = frac(_Time.y * _WaveSpeed * 1.37) * UNITY_TWO_PI;
+                float w1 = sin(dot(worldPos.xz, float2(k, k * 0.6)) + t1 + edge);
+                float w2 = sin(dot(worldPos.xz, float2(-k * 1.7, k * 1.3)) - t2 + edge * 0.5);
+                float wave = (w1 + 0.5 * w2) * _WaveAmplitude;
+                worldPos.xz += normalize(worldNormal.xz + 1e-5) * wave;
+                worldPos.y += w2 * _WaveAmplitude * _WaveLift;
+            #endif
+
+                o.pos = UnityWorldToClipPos(worldPos);
+                o.color = v.color * _Color;
+
+                // frac keeps the offset small so UVs don't lose precision after the game runs for hours
+                float4 scroll = frac(float4(_ScrollA.xy, _ScrollB.xy) * _Time.y);
+            #if _MASKPARTICLEDATAENABLED_ON
+                scroll += v.uv.zwzw;
+            #endif
+                o.uvMain = TRANSFORM_TEX(v.uv.xy, _MainTex);
+                o.uvMask.xy = TRANSFORM_TEX(v.uv.xy, _MaskA) + scroll.xy;
+                o.uvMask.zw = TRANSFORM_TEX(v.uv.xy, _MaskB) + scroll.zw;
+
+            #if _FADERIMMODE_NORMAL
+                // Per vertex: the sky meshes are large and smooth, so this matches the per-pixel result
+                float3 viewDir = normalize(_WorldSpaceCameraPos - worldPos);
+                half facing = abs(dot(worldNormal, viewDir));
+                o.color.a *= smoothstep(0, 1 - _FadeRimSharpness * 0.9, facing);
+            #endif
+                return o;
+            }
+
+            half4 frag (v2f i) : SV_Target
+            {
+                half4 col = tex2D(_MainTex, i.uvMain) * i.color;
+                half4 mask = lerp(1, tex2D(_MaskA, i.uvMask.xy), _StrengthA);
+
+            #if _MASKBENABLED_ON
+                half4 b = tex2D(_MaskB, i.uvMask.zw);
+                #if _BLENDMETHOD_ADD
+                    mask += b * _StrengthB;
+                #elif _BLENDMETHOD_OVERLAY
+                    half4 overlay = mask < 0.5 ? 2 * mask * b : 1 - 2 * (1 - mask) * (1 - b);
+                    mask = lerp(mask, overlay, _StrengthB);
+                #elif _BLENDMETHOD_MULTIPLY2X
+                    mask *= lerp(1, b * 2, _StrengthB);
+                #else
+                    mask *= lerp(1, b, _StrengthB);
+                #endif
+            #endif
+
+                col.rgb *= mask.rgb;
+            #if _MASKALPHAENABLED_ON
+                col.a *= saturate(mask.a);
+            #endif
+                return saturate(col);
+            }
+            ENDCG
+        }
+    }
+    FallBack Off
+}
